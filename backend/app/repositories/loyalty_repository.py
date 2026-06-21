@@ -76,6 +76,20 @@ class LoyaltyRepository:
             row = conn.execute("SELECT * FROM point_rules WHERE id = ?", (rule_id,)).fetchone()
             return row_to_dict(row)
 
+    def update_point_rule(
+        self, rule_id: int, name: str, description: str, amount_per_point: float, multiplier: float, active: bool
+    ) -> dict | None:
+        with get_connection() as conn:
+            conn.execute(
+                """
+                UPDATE point_rules
+                SET name = ?, description = ?, amount_per_point = ?, multiplier = ?, active = ?
+                WHERE id = ?
+                """,
+                (name, description, amount_per_point, multiplier, 1 if active else 0, rule_id),
+            )
+        return self.get_point_rule(rule_id)
+
     def list_gifts(self) -> list[dict]:
         with get_connection() as conn:
             rows = conn.execute("SELECT * FROM gifts ORDER BY points_cost").fetchall()

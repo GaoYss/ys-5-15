@@ -39,6 +39,25 @@ class PointRule(BaseModel):
     active: bool
 
 
+class PointRuleUpdate(BaseModel):
+    name: str
+    description: str
+    amount_per_point: float = Field(gt=0)
+    multiplier: float = Field(gt=0)
+    active: bool
+
+
+class TrialCalcRequest(BaseModel):
+    amount: float = Field(gt=0)
+    amount_per_point: float = Field(gt=0)
+    multiplier: float = Field(gt=0)
+
+
+class TrialCalcResult(BaseModel):
+    points: int
+    formula: str
+
+
 class EarnPointsRequest(BaseModel):
     member_id: int
     amount: float = Field(gt=0)

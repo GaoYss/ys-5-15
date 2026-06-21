@@ -56,13 +56,33 @@ class LoyaltyService:
     def list_point_rules(self) -> list[dict]:
         return self.repo.list_point_rules()
 
+    def _calculate_points(self, amount: float, amount_per_point: float, multiplier: float) -> int:
+        return int(amount / amount_per_point * multiplier)
+
+    def _format_formula(self, amount: float, amount_per_point: float, multiplier: float) -> str:
+        return f"int({amount} / {amount_per_point} × {multiplier})"
+
+    def update_point_rule(self, rule_id: int, name: str, description: str, amount_per_point: float, multiplier: float, active: bool) -> dict:
+        rule = self.repo.get_point_rule(rule_id)
+        if rule is None:
+            raise HTTPException(status_code=404, detail="积分规则不存在")
+        updated = self.repo.update_point_rule(rule_id, name, description, amount_per_point, multiplier, active)
+        if updated is None:
+            raise HTTPException(status_code=500, detail="更新失败")
+        return updated
+
+    def trial_calc(self, amount: float, amount_per_point: float, multiplier: float) -> dict:
+        points = self._calculate_points(amount, amount_per_point, multiplier)
+        formula = self._format_formula(amount, amount_per_point, multiplier)
+        return {"points": points, "formula": formula}
+
     def earn_points(self, member_id: int, amount: float, rule_id: int) -> dict:
         member = self.get_member_or_404(member_id)
         rule = self.repo.get_point_rule(rule_id)
         if rule is None or not rule["active"]:
             raise HTTPException(status_code=404, detail="积分规则不存在或未启用")
 
-        points = int(amount / rule["amount_per_point"] * rule["multiplier"])
+        points = self._calculate_points(amount, rule["amount_per_point"], rule["multiplier"])
         if points <= 0:
             raise HTTPException(status_code=400, detail="本次消费未达到积分门槛")
 

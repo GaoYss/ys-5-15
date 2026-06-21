@@ -4,11 +4,13 @@ import AppShell from './components/AppShell.vue'
 import DashboardView from './views/DashboardView.vue'
 import GiftsView from './views/GiftsView.vue'
 import MembersView from './views/MembersView.vue'
+import PointsRulesView from './views/PointsRulesView.vue'
 import TiersView from './views/TiersView.vue'
 import VouchersView from './views/VouchersView.vue'
 
 const tabs = [
   { key: 'dashboard', label: '积分工作台', component: DashboardView },
+  { key: 'rules', label: '积分规则', component: PointsRulesView },
   { key: 'members', label: '会员管理', component: MembersView },
   { key: 'gifts', label: '礼品兑换', component: GiftsView },
   { key: 'tiers', label: '等级权益', component: TiersView },

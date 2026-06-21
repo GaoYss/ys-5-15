@@ -58,6 +58,14 @@ export function useLoyaltyData() {
       await run(() => loyaltyApi.createMember(payload), '会员已创建')
       await refreshAll()
     },
+    async updateRule(ruleId, payload) {
+      await run(() => loyaltyApi.updateRule(ruleId, payload), '规则已保存')
+      await refreshAll()
+    },
+    async trialCalc(payload) {
+      const result = await run(() => loyaltyApi.trialCalc(payload))
+      return result
+    },
     async earnPoints(payload) {
       await run(() => loyaltyApi.earnPoints(payload), '积分已入账')
       await refreshAll()
